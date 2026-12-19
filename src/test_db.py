@@ -1,28 +1,23 @@
 import getpass
+import os
 import psycopg
 
-password = getpass.getpass("Enter fraud_app password: ")
-
-try:
+def main():
+    password = os.environ.get("PGPASSWORD") or getpass.getpass("Enter fraud_app password: ")
     with psycopg.connect(
-        host="localhost",
-        port=5432,
-        dbname="financial_fraud",
-        user="fraud_app",
-        password=password
+        host=os.environ.get("PGHOST", "localhost"),
+        port=os.environ.get("PGPORT", "5432"),
+        dbname=os.environ.get("PGDATABASE", "financial_fraud"),
+        user=os.environ.get("PGUSER", "fraud_app"),
+        password=password,
     ) as conn:
         with conn.cursor() as cur:
-            cur.execute("""
-                SELECT current_database(),
-                       current_user,
-                       version();
-            """)
-            result = cur.fetchone()
+            cur.execute("SELECT current_database(), current_user, version()")
+            database, user, version = cur.fetchone()
+    print("Connection successful!")
+    print(f"Database: {database}")
+    print(f"User: {user}")
+    print(f"Server: {version}")
 
-            print("\nConnection successful!")
-            print("Database:", result[0])
-            print("User:", result[1])
-            print("Server:", result[2].split(",")[0])
-
-except Exception as error:
-    print("\nConnection failed:", error)
+if __name__ == "__main__":
+    main()

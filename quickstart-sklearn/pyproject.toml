@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "five-bank-fraud-flower"
+version = "1.0.0"
+description = "Five-bank synthetic fraud detection using Flower and scikit-learn"
+dependencies = [
+    "flwr[simulation]==1.47.0",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "joblib",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.flwr.app]
+publisher = "student-project"
+fab-format-version = 1
+flwr-version-target = "1.47.0"
+
+[tool.flwr.app.components]
+serverapp = "sklearnexample.server_app:app"
+clientapp = "sklearnexample.client_app:app"
+
+[tool.flwr.app.config]
+penalty = "l2"
+num-server-rounds = 2
+save-model = true
+
+[tool.flwr.federations.local-simulation]
+options.num-supernodes = 5

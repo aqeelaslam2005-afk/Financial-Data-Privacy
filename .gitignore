@@ -1,8 +1,15 @@
 .venv/
+.venv-linux/
 __pycache__/
 *.py[cod]
 .env
+.env.*
+!.env.example
 .vscode/
 .ipynb_checkpoints/
 data/
 outputs/
+*.pkl
+*.joblib
+.pytest_cache/
+.DS_Store
