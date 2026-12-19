@@ -9,7 +9,7 @@ app = ServerApp()
 @app.main()
 def main(grid: Grid, context: Context):
     rounds = context.run_config["num-server-rounds"]
-    model = create_log_reg_and_instantiate_parameters(context.run_config["penalty"])
+    model = create_log_reg_and_instantiate_parameters()
     initial_arrays = ArrayRecord(get_model_params(model))
     strategy = FedAvg(
         fraction_train=1.0,
