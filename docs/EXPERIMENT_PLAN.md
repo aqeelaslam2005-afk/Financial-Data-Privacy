@@ -27,8 +27,8 @@
 ## 3. Recorded results
 
 The centralised baseline achieved:
-- PR-AUC: 0.8675.
-- ROC-AUC: 0.9820.
+- PR-AUC: 0.9821.
+- ROC-AUC: 0.9979.
 
 The Flower simulation completed three rounds. All five clients participated, with zero client failures. Final round evaluation accuracy was approximately 0.9158.
 
