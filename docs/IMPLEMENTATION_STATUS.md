@@ -28,11 +28,11 @@
 
 # \- Synthetic transactions partitioned across five bank clients.
 
-# \- Partition validation confirmed 1,000 records and 86 fraud labels.
+# \- Partition validation confirmed 1,000 records and 90 fraud labels.
 
 # \- Centralised Logistic Regression baseline executed on an 80/20 train-test split.
 
-# \- Baseline results: PR-AUC 0.867515 and ROC-AUC 0.981999.
+# \- Baseline results: PR-AUC 0.982075 and ROC-AUC 0.997863.
 
 # \- Flower 1.47.0 and Ray 2.56.0 installed in WSL2.
 
