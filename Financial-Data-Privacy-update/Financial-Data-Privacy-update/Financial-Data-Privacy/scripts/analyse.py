@@ -2,6 +2,7 @@
 import _boot  # noqa: F401
 import glob
 import json
+import re
 import warnings
 import matplotlib
 matplotlib.use("Agg")
@@ -29,6 +30,11 @@ def load(prefix):
     return [json.loads(open(p).read()) for p in sorted(glob.glob(str(R / "raw" / f"{prefix}*.json")))]
 
 
+def run_name(path):
+    """File name without folder or .json, for Windows and POSIX paths alike."""
+    return re.split(r"[\\/]", path)[-1][:-5]
+
+
 def ci(x):
     r = np.random.default_rng(0)
     x = np.asarray(x, float)
@@ -49,8 +55,7 @@ def ms(x):
 
 
 main = load("main_") + load("abl_") + load("base_") + load("xpl_")
-names = [p.split("/")[-1][:-5].replace("\\", "/") for k in ("main_", "abl_", "base_", "xpl_") for p in sorted(glob.glob(str(R / "raw" / f"{k}*.json")))]
-names = [n.split("\\")[-1] for n in names]
+names = [run_name(p) for k in ("main_", "abl_", "base_", "xpl_") for p in sorted(glob.glob(str(R / "raw" / f"{k}*.json")))]
 D = pd.DataFrame([{k: v for k, v in r.items() if k != "per_bank"} | {"run": n.rsplit("_s", 1)[0].replace("main_", "")} for r, n in zip(main, names)])
 D = D.sort_values(["run", "seed"]).reset_index(drop=True)
 get = lambda run, m: D[D.run == run].sort_values("seed")[m].to_numpy()      # noqa: E731
