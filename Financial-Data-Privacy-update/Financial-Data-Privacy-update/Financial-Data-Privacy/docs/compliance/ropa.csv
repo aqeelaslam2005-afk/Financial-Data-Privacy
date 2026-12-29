@@ -1,6 +1,0 @@
-activity,data_categories,data_subjects,purpose,role,recipients,location,retention,safeguards
-Ingestion and pseudonymisation,Identifiers; application fields; fraud label,Applicants,Fraud prevention,Bank: controller,Bank only,Bank (Malaysia),Source-system schedule,HMAC-SHA-256; AES-256-GCM; validation
-Snapshot creation,Pseudonym-free features and label,Applicants,Model training,Bank: controller,Bank only,Bank (Malaysia),12 months after model retirement,AES-256-GCM; SHA-256; retention job
-Federated training,Masked and noised model updates,Applicants (indirect),Model training,Banks: controllers; coordinator: processor,Coordinator,Consortium (Malaysia),Not retained after aggregation,DP-SGD; secure aggregation; allow-listed bus
-Audit and release,Attack scores; privacy parameters; fraud metrics,None directly,Release decision,Coordinator: processor,Banks; regulator on request,Consortium (Malaysia),Life of the model plus 7 years (proposal),Hash-chained ledger; role separation
-Model use,Fraud score for an application,Applicants,Triage for human review,Bank: controller,Bank fraud analysts,Bank (Malaysia),Case-file schedule,Human review; no automatic refusal
