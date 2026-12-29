@@ -1,105 +1,42 @@
+# Audit-Gated Federated Data Management for Cross-Bank Fraud Detection
 
-# Financial Data Privacy: Five-Bank Fraud Detection Prototype
+MAC5043 Data Management and Privacy Engineering, Case Study Report. Aqeel Aslam (26109637), Sunway University.
 
-This repository supports the student research project **Audit-Gated Federated Data Management for Privacy-Preserving Cross-Bank Fraud Detection in Malaysia**.
+Five simulated banks train one fraud model without sharing records. Each bank keeps pseudonymised, encrypted and versioned data in PostgreSQL, trains with record-level DP-SGD, and sends only masked updates. Every bank attacks the candidate model before a release gate approves or blocks it.
 
-## Project Overview
+## Setup
 
-The prototype explores federated learning for cross-bank fraud detection using five simulated banks. It uses synthetic transaction data to test centralised and federated machine-learning workflows without processing real customer information.
+1. Install Python 3.12 (or 3.13) and PostgreSQL 16 or later.
+2. Run `setup.bat` (Windows), or `python -m venv .venv` and `pip install -r requirements.txt` (Linux, macOS). Activate the environment.
+3. Download **Base.csv** from https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022 and place it in `data/raw/`. The licence (CC BY-NC-ND 4.0) does not allow sharing modified copies, so the data are not in this repository. Check the file with `python scripts/check_data.py`.
+4. Set the password of the PostgreSQL `postgres` user: `set PGPASSWORD=...` (Windows) or `export PGPASSWORD=...`. The scripts create and own a database called `fdp_consortium`. It is **dropped and rebuilt** by the pipeline.
 
-## Implemented Components
+## Reproduce everything (one command)
 
-- Synthetic transaction generator producing 1,000 artificial records.
-- Five bank-wise CSV partitions and validation scripts.
-- PostgreSQL database schema and connection test.
-- Centralised scikit-learn Logistic Regression baseline.
-- Flower 1.47.0 ClientApp/ServerApp implementation.
-- Five simulated bank clients using FedAvg.
-- Three federated training rounds completed successfully.
-- Final federated model saved as `logreg_model.pkl`.
-- Architecture, experiment, implementation-status and compliance-planning documents.
-
-## Setup (one command)
-
-Requirements: Windows 10/11 with Python 3.12 (`py -3.12`), PostgreSQL 18, Git, and WSL2 Ubuntu for the Flower simulation.
-
-From the project root in Command Prompt:
-
-```bat
-setup.bat
-.venv\Scripts\activate
+```
+python scripts/reproduce_all.py
 ```
 
-`setup.bat` creates `.venv` and installs the pinned versions in `requirements.txt`.
+Finished runs are kept in `results/raw`, so the command resumes after an interruption. Because the raw results are committed, a normal run repeats the tests, pipeline, timings, figures and compliance checks but not the 261 training runs. Add `--fresh` to delete them and repeat all 261 runs (several hours on a laptop), or `--from-raw` to rebuild only the tables, statistics and figures (about a minute). Timings depend on the machine. Other results can differ in the last digits between CPU types. The masked-update reconstruction score changes from run to run (roughly 25 to 50%), because the masking keys are fresh random values every time; it always stays far below the 83% guess baseline.
 
-WSL2 environment for Flower (run once inside WSL Ubuntu, from the project root):
+## Layout
 
-```bash
-python3 -m venv ~/fdp-venv
-source ~/fdp-venv/bin/activate
-pip install -r requirements-wsl.txt
-```
-
-The WSL environment is created in the Linux home folder (`~/fdp-venv`) rather than in the project folder on the Windows drive, because the local Flower SuperLink otherwise takes longer than Flower's 15-second start-up limit. `requirements-wsl.txt` pins the exact WSL package versions (Python 3.14.4, Flower 1.47.0, Ray 2.56.0); `quickstart-sklearn/pyproject.toml` pins `flwr[simulation]==1.47.0`.
-
-## Run everything (one command)
-
-With `.venv` activated, from the project root in Command Prompt:
-
-```bat
-experiments\run_all.bat
-```
-
-This runs, in order:
-
-1. `src/generate_data.py` – 1,000 synthetic records (seed 42)
-2. `src/partition_data.py` – five bank partitions
-3. `src/verify_partitions.py` – partition checks
-4. `src/baseline_model.py` – central Logistic Regression baseline
-5. `src/test_db.py` – PostgreSQL connection test (asks for the `fraud_app` password, or reads `PGPASSWORD`)
-6. Flower simulation in WSL – five clients, three FedAvg rounds
-
-The Flower application is in `quickstart-sklearn/`. It was executed using WSL2 Ubuntu with Flower 1.47.0 and Ray 2.56.0. `flwr run` starts a local SuperLink automatically for the `local-simulation` connection.
-
-## Research Limitations
-
-The synthetic fraud labels are generated using an illustrative rule (`amount > 3000` and `hour < 6`). Results from this dataset are pipeline validation results, not evidence of real-world fraud-detection performance.
-
-The current Flower implementation uses plain FedAvg. The following research components remain proposed and are not implemented:
-
-- Differential privacy and DP-SGD.
-- Secure aggregation and pairwise masking.
-- Membership-inference and reconstruction attack testing.
-- Privacy ledger and automated audit/release gate.
-- Experiments using BAF and IEEE-CIS datasets.
-- Dirichlet non-IID data partitioning.
-
-No real bank deployment or real customer-data processing has been performed.
-
-## Data and Security
-
-Generated datasets, model binaries, credentials and temporary outputs are excluded from Git.
-
-Do not commit real customer data, passwords, API keys or other secrets. Verify external dataset licences and current legal and regulatory requirements from authoritative sources before use.
-
-## Datasets and Licences
-
-- Synthetic data: generated by `src/generate_data.py`; contains no real personal data.
-- Bank Account Fraud (BAF) suite (planned, not yet used): CC BY-NC-SA 4.0 – https://github.com/feedzai/bank-account-fraud
-- IEEE-CIS Fraud Detection (planned, not yet used): Kaggle competition terms – https://www.kaggle.com/c/ieee-fraud-detection
-
-## AI-Assistance Declaration
-
-Generative AI tools were used during this project:
-
-| Tool | Use |
+| Path | Content |
 |---|---|
-| ChatGPT (OpenAI, GPT-6) | Planning, explanations, technical troubleshooting, assistance with code development, and drafting parts of the documentation and compliance analysis |
-| Claude (Anthropic, Opus 5.5) | Checking the report and repository against the assignment brief; language improvement; report figures and tables; setup and run scripts (`setup.bat`, `experiments/run_all.bat`) and this README update |
-| Consensus AI | Searching for academic sources |
+| `config/default.yaml` | Every parameter and seed |
+| `fdp/data.py`, `store.py`, `schema.py`, `crypto.py` | Loading, validation, database, snapshots, pseudonyms, encryption, data-subject requests |
+| `fdp/training.py`, `secagg.py`, `federation.py` | DP-SGD, masking, message bus, training configurations |
+| `fdp/ledger.py`, `gate.py`, `attacks.py` | Privacy ledger, release gate, loss attack, LiRA, reconstruction |
+| `scripts/` | Pipeline, experiments, efficiency, analysis, compliance tests, demo |
+| `tests/` | Unit tests for the privacy controls |
+| `docs/compliance/` | Notice, processing record, DPIA, registers |
+| `results/` | Raw results, tables, figures, compliance log |
+| `assignment2/` | The earlier prototype, kept for reference and not used here |
 
-All AI-assisted code and text were reviewed, run and checked by the student. The student is responsible for the submitted work.
+## Limitations
 
-## Repository
+This is a single-machine simulation with synthetic public data. The coordinator is assumed to follow the protocol, all five banks must be present in every round, and the noise generator is not cryptographically secure. It is not ready for real customer data.
 
-GitHub: https://github.com/aqeelaslam2005-afk/Financial-Data-Privacy
+## Generative AI declaration
+
+Claude (Anthropic, Opus 5.6) wrote most of the code in `fdp/`, `scripts/` and `tests/` for the Case Study Report, ran the experiments in a cloud workspace, and drafted the documentation. ChatGPT (GPT-6) and Claude Opus 5.5 assisted with the Assignment 2 prototype. The author reviewed the code and is responsible for it.

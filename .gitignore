@@ -13,3 +13,7 @@ outputs/
 *.joblib
 .pytest_cache/
 .DS_Store
+secrets/
+*.key
+*.enc
+*.log

@@ -1,0 +1,35 @@
+field,class,purpose
+name,direct identifier,Answering data-subject requests
+national_id,direct identifier,Deriving the pseudonym
+account_no,direct identifier,Linking to core banking
+customer_age,quasi-identifier,Fraud pattern; fairness monitoring
+income,quasi-identifier,Fraud pattern
+employment_status,quasi-identifier,Fraud pattern
+housing_status,quasi-identifier,Fraud pattern
+fraud_bool,sensitive by effect,Training label
+name_email_similarity,behavioural,Fraud pattern
+prev_address_months_count,behavioural,Fraud pattern
+current_address_months_count,behavioural,Fraud pattern
+days_since_request,behavioural,Fraud pattern
+intended_balcon_amount,behavioural,Fraud pattern
+payment_type,behavioural,Fraud pattern
+zip_count_4w,behavioural,Fraud pattern
+velocity_6h,behavioural,Fraud pattern
+velocity_24h,behavioural,Fraud pattern
+velocity_4w,behavioural,Fraud pattern
+bank_branch_count_8w,behavioural,Fraud pattern
+date_of_birth_distinct_emails_4w,behavioural,Fraud pattern
+credit_risk_score,behavioural,Fraud pattern
+email_is_free,behavioural,Fraud pattern
+phone_home_valid,behavioural,Fraud pattern
+phone_mobile_valid,behavioural,Fraud pattern
+bank_months_count,behavioural,Fraud pattern
+has_other_cards,behavioural,Fraud pattern
+proposed_credit_limit,behavioural,Fraud pattern
+foreign_request,behavioural,Fraud pattern
+source,behavioural,Fraud pattern
+session_length_in_minutes,behavioural,Fraud pattern
+device_os,behavioural,Fraud pattern
+keep_alive_session,behavioural,Fraud pattern
+device_distinct_emails_8w,behavioural,Fraud pattern
+device_fraud_count,behavioural,Fraud pattern

@@ -1,0 +1,55 @@
+# Every experiment parameter lives here. Nothing below is hard-coded in the package.
+data:
+  baf_csv: data/raw/Base.csv        # used automatically when present
+  synthetic_seed: 2026
+  synthetic_rows: 300000            # smoke-test fallback only; never used for reported results
+  experiment_rows: 1000000          # all of BAF Base; lower it for a quick smoke run
+  train_months: [0, 1, 2, 3, 4]
+  val_months: [5]
+  test_months: [6, 7]
+banks: 5
+partition:
+  dirichlet_alpha: 0.5
+  min_rows: 10000
+  min_frauds: 100
+  audit_holdout: 0.2                # share of each bank's training window never trained on
+model:
+  hidden: [96, 48]
+training:
+  rounds: 20
+  local_epochs: 1
+  batch_size: 512                   # C0-C2: best validation PR-AUC in results/tuning.csv
+  lr: 0.3
+  momentum: 0.9
+  dp_lr: 1.0
+  dp_batch_size: 4096               # C3: best validation PR-AUC in results/tuning.csv
+  clip_norm: 1.0
+privacy:
+  epsilons: [0.5, 1, 2, 4, 8]
+  primary_epsilon: 2
+  epsilon_cap: 2
+  delta_rule: 0.1                   # delta = delta_rule / N_bank
+  accountant: rdp
+gate:
+  mia_auc_max: 0.55
+  tpr_at_0p1_fpr_max: 0.005
+  audit_minutes_max: 60
+retention:
+  snapshot_days_after_retirement: 365
+  erasure_days: 7
+experiment:
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  sensitivity_seeds: [0, 1, 2, 3, 4]
+  alphas: [0.1, 100]
+  row_fractions: [0.05, 0.25]
+  lira_seeds: [0, 1, 2]
+  lira_models: 9                    # each serves as target once, with the other 8 as shadows
+  lira_records_per_bank: 2000
+  canaries_per_bank: 100            # out-of-distribution records used as a positive control
+  reconstruction_batch: 128
+  reconstruction_steps: 1500
+  tuning_seed: 100                  # never reused for reported results
+  bootstrap: 10000
+  workers: 2
+stats:
+  alpha: 0.05

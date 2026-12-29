@@ -1,0 +1,8 @@
+theme,control,owner
+Access control and least privilege,One service role per bank; denied cross-bank reads,Bank CISO
+Cryptographic key management,Bank-held HMAC and AES keys outside the database,Bank CISO
+Third-party service provider risk,Coordinator treated as an untrusted processor; secure aggregation,Consortium manager
+Logging and monitoring,Per-bank audit log; message log; hash-chained ledger,Consortium manager
+Cyber incident response,Incident record with statutory deadlines,Bank DPO
+Customer information and permitted disclosure,No record or label crosses the bank boundary,Bank DPO
+Model risk and accountability,Unanimous release gate and report card,Model-risk reviewer
